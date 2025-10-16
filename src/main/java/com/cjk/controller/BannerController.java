@@ -43,8 +43,8 @@ public class BannerController {
     public Result<String> uploadBannerImage(
             @Parameter(description = "要上传的图片文件，支持jpg、png、gif等格式，大小限制5MB") 
             @RequestParam("file") MultipartFile file) {
-
-        return Result.success("上传图片地址", "图片上传成功");
+        String url = bannerService.uploadBannerImage(file);
+        return Result.success(url, "图片上传成功");
     }
     
     /**

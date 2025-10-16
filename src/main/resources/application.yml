@@ -3,6 +3,10 @@ server:
 
 
 spring:
+  servlet:
+    multipart:
+      max-request-size: 10MB
+      max-file-size: 50MB
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
@@ -29,3 +33,10 @@ mybatis-plus:
         logic-not-delete-value: 0
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+minio:
+  end-point: http://192.168.100.128:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: exam-system
