@@ -2,6 +2,7 @@ package com.cjk.controller;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.cjk.common.Result;
 import com.cjk.entity.Banner;
 import com.cjk.service.BannerService;
@@ -130,6 +131,10 @@ public class BannerController {
     public Result<String> toggleBannerStatus(
             @Parameter(description = "轮播图ID") @PathVariable Long id, 
             @Parameter(description = "是否启用，true为启用，false为禁用") @RequestParam Boolean isActive) {
-        return null;
+        LambdaUpdateWrapper<Banner> queryWrapper = new LambdaUpdateWrapper<>();
+        queryWrapper.eq(Banner::getId, id);
+        queryWrapper.set(Banner::getIsActive, isActive);
+        bannerService.update(queryWrapper);
+        return Result.success("轮播图状态更新成功");
     }
 } 
