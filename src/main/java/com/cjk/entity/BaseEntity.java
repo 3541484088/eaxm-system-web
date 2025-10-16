@@ -19,6 +19,7 @@ public class BaseEntity implements Serializable {
     private Date createTime;
 
     @Schema(description = "修改时间")
+    @JsonIgnore
     private Date updateTime;
 
     @Schema(description = "逻辑删除")

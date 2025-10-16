@@ -28,7 +28,8 @@ import java.util.Map;
 @Tag(name = "轮播图管理", description = "轮播图相关操作，包括图片上传、轮播图增删改查、状态管理等功能")  // Swagger API分组
 public class BannerController {
 
-
+    @Autowired
+    private BannerService bannerService;
 
     
     /**
@@ -62,8 +63,11 @@ public class BannerController {
     @GetMapping("/list")  // 处理GET请求
     @Operation(summary = "获取所有轮播图", description = "获取所有轮播图列表，包括启用和禁用的，供管理后台使用")  // API描述
     public Result<List<Banner>> getAllBanners() {
-
-        return Result.success(null);
+        LambdaQueryWrapper<Banner> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Banner::getIsActive, true);
+        queryWrapper.orderByAsc(Banner::getSortOrder);
+        List<Banner> bannerList = bannerService.list(queryWrapper);
+        return Result.success(bannerList);
     }
     
     /**
