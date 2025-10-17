@@ -1,5 +1,7 @@
 package com.cjk.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.cjk.common.Result;
 import com.cjk.entity.Notice;
 import com.cjk.service.NoticeService;
@@ -34,7 +36,12 @@ public class NoticeController {
     @GetMapping("/active")  // 处理GET请求
     @Operation(summary = "获取启用的公告", description = "获取状态为启用的公告列表，供前台首页展示使用")  // API描述
     public Result<List<Notice>> getActiveNotices() {
-        return noticeService.getActiveNotices();
+//        return noticeService.getActiveNotices();
+        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Notice::getIsActive, true);
+        List<Notice> noticeList = noticeService.list(queryWrapper);
+        return Result.success(noticeList);
+
     }
     
     /**
@@ -46,7 +53,13 @@ public class NoticeController {
     @Operation(summary = "获取最新公告", description = "获取最新发布的公告列表，用于首页推荐展示")  // API描述
     public Result<List<Notice>> getLatestNotices(
             @Parameter(description = "限制数量", example = "5") @RequestParam(defaultValue = "5") int limit) {
-        return noticeService.getLatestNotices(limit);
+//        return noticeService.getLatestNotices(limit);
+        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Notice::getIsActive, true);
+        queryWrapper.orderByDesc(Notice::getPriority , Notice::getCreateTime);
+        queryWrapper.last("LIMIT " + limit);
+        List<Notice> noticeList = noticeService.list(queryWrapper);
+        return Result.success(noticeList);
     }
     
     /**
@@ -56,7 +69,11 @@ public class NoticeController {
     @GetMapping("/list")  // 处理GET请求
     @Operation(summary = "获取所有公告", description = "获取所有公告列表，包括启用和禁用的，供管理后台使用")  // API描述
     public Result<List<Notice>> getAllNotices() {
-        return noticeService.getAllNotices();
+//        return noticeService.getAllNotices();
+        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByDesc(Notice::getPriority, Notice::getCreateTime);
+        List<Notice> noticeList = noticeService.list(queryWrapper);
+        return Result.success(noticeList);
     }
     
     /**
@@ -84,7 +101,9 @@ public class NoticeController {
     @PostMapping("/add")  // 处理POST请求
     @Operation(summary = "发布新公告", description = "创建并发布新的系统公告")  // API描述
     public Result<String> addNotice(@RequestBody Notice notice) {
-        return noticeService.addNotice(notice);
+//        return noticeService.addNotice(notice);
+        noticeService.save(notice);
+        return Result.success("公告添加成功");
     }
     
     /**
@@ -95,7 +114,9 @@ public class NoticeController {
     @PutMapping("/update")  // 处理PUT请求
     @Operation(summary = "更新公告信息", description = "修改公告的内容、标题、类型等信息")  // API描述
     public Result<String> updateNotice(@RequestBody Notice notice) {
-        return noticeService.updateNotice(notice);
+//        return noticeService.updateNotice(notice);
+        noticeService.updateById(notice);
+        return Result.success("公告更新成功");
     }
     
     /**
@@ -107,7 +128,9 @@ public class NoticeController {
     @Operation(summary = "删除公告", description = "根据ID删除指定的公告")  // API描述
     public Result<String> deleteNotice(
             @Parameter(description = "公告ID") @PathVariable Long id) {
-        return noticeService.deleteNotice(id);
+//        return noticeService.deleteNotice(id);
+        noticeService.removeById(id);
+        return Result.success("公告删除成功");
     }
     
     /**
@@ -121,6 +144,11 @@ public class NoticeController {
     public Result<String> toggleNoticeStatus(
             @Parameter(description = "公告ID") @PathVariable Long id, 
             @Parameter(description = "是否启用，true为启用，false为禁用") @RequestParam Boolean isActive) {
-        return noticeService.toggleNoticeStatus(id, isActive);
+//        return noticeService.toggleNoticeStatus(id, isActive);
+        LambdaUpdateWrapper<Notice> queryWrapper = new LambdaUpdateWrapper<>();
+        queryWrapper.eq(Notice::getId, id);
+        queryWrapper.set(Notice::getIsActive, isActive);
+        noticeService.update(queryWrapper);
+        return Result.success("公告状态更新成功");
     }
 } 
