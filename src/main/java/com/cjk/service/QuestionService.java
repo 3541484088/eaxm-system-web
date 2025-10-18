@@ -1,7 +1,9 @@
 package com.cjk.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cjk.entity.Question;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.cjk.vo.QuestionPageQueryVo;
 
 import java.util.List;
 
@@ -31,4 +33,5 @@ import java.util.List;
 public interface QuestionService extends IService<Question> {
 
 
-} 
+    void questionPageQuery(Page<Question> questionPageQuery, QuestionPageQueryVo questionPageQueryVo);
+}
