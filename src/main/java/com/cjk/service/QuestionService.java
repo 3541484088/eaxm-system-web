@@ -3,8 +3,11 @@ package com.cjk.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cjk.entity.Question;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.cjk.vo.QuestionImportVo;
 import com.cjk.vo.QuestionPageQueryVo;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -44,4 +47,8 @@ public interface QuestionService extends IService<Question> {
     void removeQuestionById(Long id);
 
     List<Question> getPopularQuestions(Integer size);
+
+    List<QuestionImportVo> previewExcel(MultipartFile file) throws IOException;
+
+    int saveBatchQuestion(List<QuestionImportVo> questions);
 }

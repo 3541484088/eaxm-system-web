@@ -15,13 +15,18 @@ import com.cjk.mapper.QuestionChoiceMapper;
 import com.cjk.mapper.QuestionMapper;
 import com.cjk.service.QuestionService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.cjk.utils.ExcelUtil;
 import com.cjk.utils.RedisUtils;
+import com.cjk.vo.QuestionImportVo;
 import com.cjk.vo.QuestionPageQueryVo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -193,6 +198,59 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
         }
          fillQuestionChoiceAndAnswer(popularQuestionList);
         return popularQuestionList;
+    }
+
+    @Override
+    public List<QuestionImportVo> previewExcel(MultipartFile file) throws IOException {
+        if(file.isEmpty()){
+            throw new RuntimeException("上传文件不能为空");
+        }
+        String fileName = file.getOriginalFilename();
+        if (!fileName.endsWith(".xlsx")&& !fileName.endsWith(".xls")) {
+            throw new RuntimeException("上传文件格式错误");
+        }
+        List<QuestionImportVo> questionImportVoList = ExcelUtil.parseExcel(file);
+
+        return questionImportVoList;
+    }
+
+    @Override
+    public int saveBatchQuestion(List<QuestionImportVo> questions) {
+        if (questions == null || questions.isEmpty()){
+            throw new RuntimeException("导入的题目集合为空！");
+        }
+        int successCount = 0;
+        for (QuestionImportVo questionImportVo : questions) {
+            try {
+                Question question = new Question();
+                BeanUtils.copyProperties(questionImportVo, question);
+                if (question.getType().equals("CHOICE")){
+                    List<QuestionChoice> choices = new ArrayList<>(questionImportVo.getChoices().size());
+                    for (int i = 0; i < questionImportVo.getChoices().size(); i++) {
+                        QuestionChoice choice = new QuestionChoice();
+                        choice.setContent(questionImportVo.getChoices().get(i).getContent());
+                        choice.setIsCorrect(questionImportVo.getChoices().get(i).getIsCorrect());
+                       choice.setSort(questionImportVo.getChoices().get(i).getSort());
+//                        choice.setSort(i);
+                        choices.add(choice);
+                    }
+                    question.setChoices(choices);
+                }
+                QuestionAnswer questionAnswer = new QuestionAnswer();
+                if (questionImportVo.getType().equals("JUDGE")){
+                    questionAnswer.setAnswer(questionImportVo.getAnswer().toUpperCase());
+                }else {
+                questionAnswer.setAnswer(questionImportVo.getAnswer());
+                }
+                questionAnswer.setKeywords(questionImportVo.getKeywords());
+                question.setAnswer(questionAnswer);
+                saveQuestion(question);
+                successCount++;
+            } catch (Exception e) {
+                log.error("导入题目失败：{}",e.getMessage());
+            }
+        }
+        return successCount;
     }
 
 
