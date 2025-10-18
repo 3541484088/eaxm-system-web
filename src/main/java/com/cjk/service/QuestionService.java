@@ -34,4 +34,14 @@ public interface QuestionService extends IService<Question> {
 
 
     void questionPageQuery(Page<Question> questionPageQuery, QuestionPageQueryVo questionPageQueryVo);
+
+    Question getQuestionById(Long id);
+
+    void saveQuestion(Question question);
+
+    void updateQuestion(Long id, Question question);
+
+    void removeQuestionById(Long id);
+
+    List<Question> getPopularQuestions(Integer size);
 }

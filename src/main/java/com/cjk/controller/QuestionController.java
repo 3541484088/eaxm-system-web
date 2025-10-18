@@ -92,8 +92,8 @@ public class QuestionController {
     @Operation(summary = "根据ID查询题目详情", description = "获取指定ID的题目完整信息，包括题目内容、选项、答案等详细数据")  // API描述
     public Result<Question> getQuestionById(
             @Parameter(description = "题目ID", example = "1") @PathVariable Long id) {
-
-        return Result.success(null);
+        Question question = questionService.getQuestionById(id);
+        return Result.success(question);
     }
     
     /**
@@ -114,8 +114,8 @@ public class QuestionController {
     @PostMapping  // 映射POST请求到/api/questions
     @Operation(summary = "创建新题目", description = "添加新的考试题目，支持选择题、判断题、简答题等多种题型")  // API描述
     public Result<Question> createQuestion(@RequestBody Question question) {
-
-        return Result.success(null);
+        questionService.saveQuestion(question);
+        return Result.success(question);
     }
     
     /**
@@ -135,7 +135,8 @@ public class QuestionController {
     public Result<Question> updateQuestion(
             @Parameter(description = "题目ID") @PathVariable Long id, 
             @RequestBody Question question) {
-        return Result.success(null);
+        questionService.updateQuestion(id, question);
+        return Result.success(question);
     }
     
     /**
@@ -157,11 +158,8 @@ public class QuestionController {
     public Result<String> deleteQuestion(
             @Parameter(description = "题目ID") @PathVariable Long id) {
         // 根据操作结果返回不同的响应
-        if (true) {
-            return Result.success("题目删除成功");
-        } else {
-            return Result.error("题目删除失败");
-        }
+       questionService.removeQuestionById(id);
+       return Result.success("删除成功");
     }
     
     /**
@@ -176,7 +174,6 @@ public class QuestionController {
     @Operation(summary = "按分类查询题目", description = "获取指定分类下的所有题目列表")  // API描述
     public Result<List<Question>> getQuestionsByCategory(
             @Parameter(description = "分类ID") @PathVariable Long categoryId) {
-
         return Result.success(null);
     }
     
@@ -256,10 +253,9 @@ public class QuestionController {
     @GetMapping("/popular")  // 处理GET请求
     @Operation(summary = "获取热门题目", description = "获取访问次数最多的热门题目，用于首页推荐展示")  // API描述
     public Result<List<Question>> getPopularQuestions(
-            @Parameter(description = "返回题目数量", example = "10") @RequestParam(defaultValue = "10") Integer size) {
-
-        // 异常处理：记录日志并返回友好的错误信息
-        return Result.error("获取热门题目失败");
+            @Parameter(description = "返回题目数量", example = "10") @RequestParam(defaultValue = "6") Integer size) {
+        List<Question> questionList = questionService.getPopularQuestions(size);
+        return Result.success(questionList);
 
     }
 
