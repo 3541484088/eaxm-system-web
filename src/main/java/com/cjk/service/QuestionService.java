@@ -3,6 +3,7 @@ package com.cjk.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cjk.entity.Question;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.cjk.vo.AiGenerateRequestVo;
 import com.cjk.vo.QuestionImportVo;
 import com.cjk.vo.QuestionPageQueryVo;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,4 +52,6 @@ public interface QuestionService extends IService<Question> {
     List<QuestionImportVo> previewExcel(MultipartFile file) throws IOException;
 
     int saveBatchQuestion(List<QuestionImportVo> questions);
+
+    List<QuestionImportVo> generateQuestionsByAi(AiGenerateRequestVo request) throws InterruptedException;
 }

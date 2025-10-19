@@ -1,9 +1,12 @@
 package com.cjk.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cjk.common.CacheConstants;
+import com.cjk.config.properties.KimiProperties;
 import com.cjk.controller.QuestionController;
 import com.cjk.entity.PaperQuestion;
 import com.cjk.entity.Question;
@@ -13,10 +16,12 @@ import com.cjk.mapper.PaperQuestionMapper;
 import com.cjk.mapper.QuestionAnswerMapper;
 import com.cjk.mapper.QuestionChoiceMapper;
 import com.cjk.mapper.QuestionMapper;
+import com.cjk.service.KimiAiService;
 import com.cjk.service.QuestionService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cjk.utils.ExcelUtil;
 import com.cjk.utils.RedisUtils;
+import com.cjk.vo.AiGenerateRequestVo;
 import com.cjk.vo.QuestionImportVo;
 import com.cjk.vo.QuestionPageQueryVo;
 import lombok.extern.slf4j.Slf4j;
@@ -25,8 +30,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -46,6 +54,8 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
     private RedisUtils redisUtils;
     @Autowired
     private PaperQuestionMapper paperQuestionMapper;
+    @Autowired
+    private KimiAiService kimiAiService;
 
     @Override
     public void questionPageQuery(Page<Question> questionPageQuery, QuestionPageQueryVo questionPageQueryVo) {
@@ -254,6 +264,7 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
     }
 
 
+
     public void increateQuestionScore(Long questionId) {
       Double score=redisUtils.zIncrementScore(CacheConstants.POPULAR_QUESTIONS_KEY,questionId,1.0);
     }
@@ -283,4 +294,59 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
             }
         });
     }
+
+    @Override
+    public List<QuestionImportVo> generateQuestionsByAi(AiGenerateRequestVo request) throws InterruptedException {
+        //1. 校验工作
+        //2. 调用方法生成提示词
+        String prompt = kimiAiService.buildPrompt(request);
+        //3. 调用kimi调用方法获取结果
+        String content = kimiAiService.callKimiAI(prompt);
+        //4. 结果内容解析
+        int startIndex = content.indexOf("```json");
+        int endIndex = content.lastIndexOf("```");
+        //保证有数据，且下标正确！
+        if (startIndex != -1 && endIndex != -1 && startIndex < endIndex) {
+            //获取真正结果
+            String realResult = content.substring(startIndex+7,endIndex);
+            System.out.println("realResult = " + realResult);
+            JSONObject jsonObject = JSONObject.parseObject(realResult);
+            JSONArray questions = jsonObject.getJSONArray("questions");
+            List<QuestionImportVo> questionImportVoList = new ArrayList<>();
+            for (int i = 0; i < questions.size(); i++) {
+                //获取对象
+                JSONObject questionJson = questions.getJSONObject(i);
+                QuestionImportVo questionImportVo = new QuestionImportVo();
+                questionImportVo.setTitle(questionJson.getString("title"));
+                questionImportVo.setType(questionJson.getString("type"));
+                questionImportVo.setMulti(questionJson.getBoolean("multi"));
+                questionImportVo.setDifficulty(questionJson.getString("difficulty"));
+                questionImportVo.setScore(questionJson.getInteger("score"));
+                questionImportVo.setAnalysis(questionJson.getString("analysis"));
+                questionImportVo.setCategoryId(request.getCategoryId());
+
+                //选择题处理选项
+                if ("CHOICE".equals(questionImportVo.getType())) {
+                    JSONArray choices = questionJson.getJSONArray("choices");
+                    List<QuestionImportVo.ChoiceImportDto> choiceImportDtoList = new ArrayList<>(choices.size());
+                    for (int i1 = 0; i1 < choices.size(); i1++) {
+                        JSONObject choicesJSONObject = choices.getJSONObject(i1);
+                        QuestionImportVo.ChoiceImportDto choiceImportDto = new QuestionImportVo.ChoiceImportDto();
+                        choiceImportDto.setContent(choicesJSONObject.getString("content"));
+                        choiceImportDto.setIsCorrect(choicesJSONObject.getBoolean("isCorrect"));
+                        choiceImportDto.setSort(choicesJSONObject.getInteger("sort"));
+                        choiceImportDtoList.add(choiceImportDto);
+                    }
+                    questionImportVo.setChoices(choiceImportDtoList);
+                }
+                //答案 [判断题！ TRUE |FALSE  false true  f  t 是 否]
+                questionImportVo.setAnswer(questionJson.getString("answer"));
+                questionImportVoList.add(questionImportVo);
+            }
+            return questionImportVoList;
+        }
+        throw new RuntimeException("ai生成题目json数据结构错误，无法正常解析！数据为：%s".formatted(content));
+    }
+
+
 }
