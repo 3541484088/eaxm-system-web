@@ -22,4 +22,11 @@ public interface QuestionMapper extends BaseMapper<Question> {
     @Select("SELECT category_id, COUNT(*) count FROM questions where is_deleted=0 GROUP BY category_id")
     List<Map<String,Long>> selectQuestionCountByCategory();
 
+    /**
+     * 根据试卷ID查询题目列表
+     * @param paperId
+     * @return
+     */
+    List<Question>selectQueryQuestionListByPaperId(Integer paperId);
+
 } 
