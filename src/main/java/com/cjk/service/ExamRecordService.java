@@ -2,6 +2,8 @@ package com.cjk.service;
 
 import com.cjk.entity.ExamRecord;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.cjk.vo.StartExamVo;
+import com.cjk.vo.SubmitAnswerVo;
 
 
 import java.util.List;
@@ -12,4 +14,5 @@ import java.util.List;
  */
 public interface ExamRecordService extends IService<ExamRecord> {
 
-} 
+
+}

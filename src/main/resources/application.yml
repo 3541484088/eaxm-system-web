@@ -38,6 +38,8 @@ mybatis-plus:
         logic-not-delete-value: 0
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    auto-mapping-behavior: full #开启嵌套自动映射
+    map-underscore-to-camel-case: true
 
 
 minio:

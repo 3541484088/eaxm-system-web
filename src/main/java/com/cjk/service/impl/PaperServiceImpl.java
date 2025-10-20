@@ -181,6 +181,7 @@ public class PaperServiceImpl extends ServiceImpl<PaperMapper, Paper> implements
     }
 
 
+
     /**
      * 获取题目类型的排序顺序
      * @param type 题目类型
