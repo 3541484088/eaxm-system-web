@@ -12,8 +12,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Excel文件处理工具类
- * 用于解析题目导入的Excel文件
+ * Excel文件处理工具类 - 用于解析和生成Excel文件
+ * 
+ * 功能说明：
+ * 1. 解析Excel文件，将题目数据转换为Java对象
+ * 2. 生成Excel模板文件，便于用户填写
+ * 3. 支持多种Excel格式（.xlsx和.xls）
+ * 4. 处理各种数据类型（字符串、数字、日期、布尔值）
+ * 
+ * Apache POI 教学：
+ * 1. Workbook：工作簿，代表整个Excel文件
+ * 2. Sheet：工作表，Excel中的一个标签页
+ * 3. Row：行，Excel中的一行数据
+ * 4. Cell：单元格，Excel中的一个格子
+ * 
+ * 支持的文件格式：
+ * - .xlsx：Excel 2007及以上版本
+ * - .xls：Excel 97-2003版本
+ * 
+ * 数据验证：
+ * - 必填字段验证
+ * - 数据类型转换
+ * - 默认值处理
+ * - 异常数据过滤
+ * 
+ * 性能优化：
+ * - 流式读取，避免内存溢出
+ * - 及时关闭资源，防止内存泄漏
+ * - 批量处理，提高效率
+ * 
+ * @author 智能学习平台开发团队
+ * @version 1.0
+ * @since 2024-01-01
  */
 public class ExcelUtil {
     

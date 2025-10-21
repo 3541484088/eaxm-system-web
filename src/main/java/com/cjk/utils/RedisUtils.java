@@ -12,13 +12,56 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Redis工具类
- * 封装RedisTemplate操作，提供更便捷的API
+ * Redis工具类 - 封装RedisTemplate操作，提供更便捷的API
+ * 
+ * 功能说明：
+ * 1. 字符串操作：set、get、delete等基础操作
+ * 2. Hash操作：hSet、hGet、hGetAll等哈希表操作
+ * 3. List操作：lPush、lRange、lSize等列表操作
+ * 4. ZSet操作：zAdd、zRange、zScore等有序集合操作
+ * 5. 键管理：expire、hasKey、keys等键管理操作
+ * 
+ * Redis数据结构教学：
+ * 1. String：字符串类型，最基础的数据类型
+ * 2. Hash：哈希表，适合存储对象属性
+ * 3. List：列表，支持双端操作，适合队列场景
+ * 4. Set：集合，无序不重复，适合去重场景
+ * 5. ZSet：有序集合，带分数的集合，适合排行榜
+ * 
+ * 缓存策略：
+ * - 设置过期时间，避免内存泄漏
+ * - 使用合适的键命名规范
+ * - 批量操作提高性能
+ * - 异常处理确保系统稳定性
+ * 
+ * 使用场景：
+ * - 用户会话管理
+ * - 数据缓存加速
+ * - 分布式锁
+ * - 排行榜功能
+ * - 消息队列
+ * 
+ * @author 智能学习平台开发团队
+ * @version 1.0
+ * @since 2024-01-01
  */
-@Component
+@Component  // Spring组件注解，自动注册为Bean
 public class RedisUtils {
 
-    @Autowired
+    /**
+     * Redis模板对象
+     * 
+     * RedisTemplate是Spring Data Redis提供的核心类：
+     * - 封装了Redis的常用操作
+     * - 支持序列化和反序列化
+     * - 提供事务支持
+     * - 支持多种Redis数据结构
+     * 
+     * 泛型说明：
+     * - String：键的类型
+     * - Object：值的类型，支持任意Java对象
+     */
+    @Autowired  // Spring依赖注入注解
     private RedisTemplate<String, Object> redisTemplate;
 
     /**
