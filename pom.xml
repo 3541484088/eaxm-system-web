@@ -1,154 +1,204 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Maven项目配置文件 - 考试系统智能学习平台
+    定义项目依赖、构建配置和插件设置
+    
+    项目信息：
+    - 项目名称：exam-system-web（考试系统Web端）
+    - 组织ID：com.cjk
+    - 版本：1.0-SNAPSHOT（开发版本）
+    - Java版本：17
+    - Spring Boot版本：3.0.5
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- Maven模型版本，固定为4.0.0 -->
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- 父项目配置：继承Spring Boot Starter Parent -->
+    <!-- Spring Boot Starter Parent提供：
+         1. 默认的依赖管理（dependencyManagement）
+         2. 默认的插件配置
+         3. 默认的资源过滤
+         4. 默认的编译器配置 -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.0.5</version>
+        <version>3.0.5</version>  <!-- Spring Boot 3.0.5版本，支持Java 17+ -->
     </parent>
 
-    <groupId>com.cjk</groupId>
-    <artifactId>exam-system-web</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <!-- 项目基本信息 -->
+    <groupId>com.cjk</groupId>                    <!-- 组织ID，通常使用公司域名倒写 -->
+    <artifactId>exam-system-web</artifactId>     <!-- 项目ID，项目名称 -->
+    <version>1.0-SNAPSHOT</version>               <!-- 项目版本，SNAPSHOT表示开发版本 -->
+    
+    <!-- 项目属性配置 -->
     <properties>
-        <java.version>17</java.version>
-        <mybatis-plus.version>3.5.3.1</mybatis-plus.version>
-        <mysql.version>8.0.33</mysql.version>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Java版本配置 -->
+        <java.version>17</java.version>                    <!-- Java 17，长期支持版本 -->
+        <maven.compiler.source>17</maven.compiler.source>   <!-- Maven编译源码版本 -->
+        <maven.compiler.target>17</maven.compiler.target>   <!-- Maven编译目标版本 -->
+        
+        <!-- 项目编码配置 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>  <!-- 源码编码格式 -->
+        
+        <!-- 第三方依赖版本管理 -->
+        <mybatis-plus.version>3.5.3.1</mybatis-plus.version>  <!-- MyBatis Plus版本 -->
+        <mysql.version>8.0.33</mysql.version>                 <!-- MySQL驱动版本 -->
     </properties>
 
+    <!-- 项目依赖配置 -->
     <dependencies>
+        <!-- Spring Boot 监控和健康检查 -->
+        <!-- 提供应用监控、健康检查、指标收集等功能 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
-        <!-- Spring Boot Web Starter -->
+        <!-- Spring Boot Web Starter - Web应用核心依赖 -->
+        <!-- 包含：Spring MVC、Tomcat、Jackson、Spring Boot AutoConfiguration -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Spring Boot Validation -->
+        <!-- Spring Boot Validation - 数据验证框架 -->
+        <!-- 提供Bean Validation支持，用于参数校验 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- MyBatis Plus -->
+        <!-- MyBatis Plus - 增强版MyBatis框架 -->
+        <!-- 提供：代码生成器、分页插件、逻辑删除、自动填充等功能 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-boot-starter</artifactId>
             <version>${mybatis-plus.version}</version>
         </dependency>
 
-        <!-- MySQL 驱动 -->
+        <!-- MySQL 数据库驱动 -->
+        <!-- 支持MySQL 8.0+，提供JDBC连接功能 -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql.version}</version>
         </dependency>
 
-        <!-- Lombok -->
+        <!-- Lombok - 代码生成工具 -->
+        <!-- 通过注解自动生成getter、setter、toString等方法 -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <optional>true</optional>
+            <optional>true</optional>  <!-- optional=true表示不会传递到依赖此项目的其他项目 -->
         </dependency>
 
-        <!-- Jackson JSON处理 -->
+        <!-- Jackson JSON处理库 -->
+        <!-- Spring Boot默认JSON序列化库，用于对象与JSON转换 -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
 
-        <!-- Fastjson -->
+        <!-- Fastjson - 阿里巴巴JSON处理库 -->
+        <!-- 高性能JSON处理，用于特殊场景的JSON操作 -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>fastjson</artifactId>
             <version>2.0.25</version>
         </dependency>
 
-        <!-- Excel文件处理 - Apache POI -->
+        <!-- Apache POI - Excel文件处理库 -->
+        <!-- poi：支持Excel 97-2003格式（.xls） -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
             <version>5.2.4</version>
         </dependency>
+        <!-- poi-ooxml：支持Excel 2007+格式（.xlsx） -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>5.2.4</version>
         </dependency>
 
-        <!-- HTTP客户端 - 用于调用Kimi API -->
+        <!-- Spring Boot WebFlux - 响应式Web框架 -->
+        <!-- 用于调用外部API（如Kimi AI），支持非阻塞IO -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
-        <!-- MinIO 对象存储客户端 -->  <!-- MinIO文件存储依赖 -->
+        <!-- MinIO 对象存储客户端 -->
+        <!-- 用于文件上传、下载、管理，支持分布式文件存储 -->
         <dependency>
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>8.5.7</version>
         </dependency>
 
-        <!-- Knife4j API文档增强工具 - 提供美观的Swagger UI界面 -->
+        <!-- Knife4j - API文档增强工具 -->
+        <!-- 基于Swagger，提供更美观的API文档界面 -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
             <version>4.4.0</version>
         </dependency>
 
-        <!-- Redis 缓存依赖  redis的依赖后续导入-->
-                <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-data-redis</artifactId>
-                </dependency>
+        <!-- Spring Boot Redis Starter - Redis缓存支持 -->
+        <!-- 提供RedisTemplate、StringRedisTemplate等Redis操作类 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
 
-        <!-- Redis 连接池依赖 -->
-                <dependency>
-                    <groupId>org.apache.commons</groupId>
-                    <artifactId>commons-pool2</artifactId>
-                </dependency>
+        <!-- Apache Commons Pool2 - 连接池实现 -->
+        <!-- Redis连接池依赖，提供高性能连接管理 -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-pool2</artifactId>
+        </dependency>
 
-        <!-- Redisson 分布式锁 -->
+        <!-- Redisson - Redis分布式锁和高级功能 -->
+        <!-- 提供分布式锁、分布式集合、分布式对象等功能 -->
         <dependency>
             <groupId>org.redisson</groupId>
             <artifactId>redisson</artifactId>
             <version>3.24.3</version>
         </dependency>
 
-        <!-- 测试依赖 -->
+        <!-- Spring Boot Test Starter - 测试框架 -->
+        <!-- 包含JUnit、Mockito、Spring Test等测试工具 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
+            <scope>test</scope>  <!-- 仅在测试时使用，不会打包到生产环境 -->
         </dependency>
     </dependencies>
 
-    <!-- Spring Boot Maven插件，用于打包可执行的JAR文件 -->
+    <!-- Maven构建配置 -->
     <build>
-        <!-- build 标签用于配置 Maven 项目的构建相关设置，包含插件、资源等配置 -->
+        <!-- plugins：配置构建过程中要使用的插件集合 -->
         <plugins>
-            <!-- plugins 标签用于配置构建过程中要使用的插件集合 -->
 
-            <!-- 配置 Spring Boot Maven 插件，主要用于打包 Spring Boot 应用等功能 -->
+            <!-- Spring Boot Maven插件 -->
+            <!-- 主要功能：
+                 1. 打包可执行的JAR文件（包含所有依赖）
+                 2. 运行Spring Boot应用
+                 3. 生成构建信息
+                 4. 支持Docker镜像构建 -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <!-- configuration 用于配置当前插件的具体参数 -->
+                    <!-- configuration：配置当前插件的具体参数 -->
                     <excludes>
-                        <!-- excludes 用于配置要排除的依赖，这里针对的是打包等过程中排除特定依赖 -->
+                        <!-- excludes：配置要排除的依赖，避免打包冲突 -->
                         <exclude>
-                            <!-- 排除 Lombok 依赖，Lombok 一般在编译期生效，打包后无需再包含其依赖（避免可能的冲突等情况） -->
+                            <!-- 排除Lombok依赖 -->
+                            <!-- 原因：Lombok在编译期生效，运行时不需要 -->
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
                         </exclude>
@@ -156,21 +206,24 @@
                 </configuration>
             </plugin>
 
-            <!-- 配置 Lombok Maven 插件，用于处理 Lombok 注解相关的操作，比如 delombok 功能 -->
+            <!-- Lombok Maven插件 -->
+            <!-- 主要功能：
+                 1. 处理Lombok注解
+                 2. 提供delombok功能（将Lombok代码转换为标准Java代码）
+                 3. 支持IDE集成 -->
             <plugin>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok-maven-plugin</artifactId>
-                <version>1.18.20.0</version> <!-- 指定插件的版本 -->
+                <version>1.18.20.0</version>  <!-- Lombok插件版本 -->
                 <executions>
-                    <!-- executions 用于配置插件在构建生命周期的哪个阶段执行哪些目标（goal） -->
+                    <!-- executions：配置插件在构建生命周期的执行阶段 -->
                     <execution>
+                        <!-- phase：指定执行阶段为generate-sources -->
+                        <!-- generate-sources阶段：生成额外的Java源码 -->
                         <phase>generate-sources</phase>
-                        <!-- phase 指定该插件执行的生命周期阶段，这里是在生成源码阶段执行，
-                             generate-sources 阶段主要用于生成额外的 Java 源码（比如根据模板、注解等生成） -->
                         <goals>
-                            <!-- goals 配置要执行的具体目标，delombok 目标的作用是将使用 Lombok 注解的类转换为
-                                 不使用 Lombok 注解的标准 Java 类（展开 Lombok 注解对应的代码，方便一些场景下使用，
-                                 比如某些代码分析工具可能对 Lombok 注解处理不太友好时） -->
+                            <!-- goals：配置要执行的具体目标 -->
+                            <!-- delombok目标：将Lombok注解转换为标准Java代码 -->
                             <goal>delombok</goal>
                         </goals>
                     </execution>

@@ -1,59 +1,76 @@
+# ===========================================
+# Spring Boot 应用配置文件
+# 考试系统 - 智能学习平台
+# ===========================================
+
+# 服务器配置
 server:
-    port: 8080
+    port: 8080  # 应用端口，可通过 http://localhost:8080 访问
 
-
+# Spring 框架配置
 spring:
+  # Redis 缓存配置
   data:
     redis:
-      host: 192.168.100.128
-      port: 6379
-      password: 123456
+      host: 192.168.100.128  # Redis服务器地址
+      port: 6379             # Redis端口号
+      password: 123456        # Redis密码
+  
+  # 文件上传配置
   servlet:
     multipart:
-      max-request-size: 10MB
-      max-file-size: 50MB
+      max-request-size: 10MB   # 单个请求最大大小（包含所有文件）
+      max-file-size: 50MB     # 单个文件最大大小
+  
+  # JSON序列化配置
   jackson:
-    date-format: yyyy-MM-dd HH:mm:ss
-    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss  # 日期格式
+    time-zone: GMT+8                  # 时区设置（北京时间）
+  
+  # 数据库连接配置
   datasource:
-    type: com.zaxxer.hikari.HikariDataSource
+    type: com.zaxxer.hikari.HikariDataSource  # 使用HikariCP连接池
     url: jdbc:mysql://localhost:3306/exam_system?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2b8
-    username: root
-    password: 1234
+    username: root   # 数据库用户名
+    password: 1234   # 数据库密码
+    
+    # HikariCP 连接池配置
     hikari:
-      connection-test-query: SELECT 1 # 自动检测连接
-      connection-timeout: 60000 #数据库连接超时时间,默认30秒
-      idle-timeout: 500000 #空闲连接存活最大时间，默认600000（10分钟）
-      max-lifetime: 540000 #此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
-      maximum-pool-size: 12 #连接池最大连接数，默认是10
-      minimum-idle: 10 #最小空闲连接数量
-      pool-name: SPHHikariPool # 连接池名称
+      connection-test-query: SELECT 1     # 连接测试SQL，用于验证连接有效性
+      connection-timeout: 60000           # 数据库连接超时时间（毫秒）
+      idle-timeout: 500000                # 空闲连接存活最大时间（毫秒）
+      max-lifetime: 540000                # 连接池中连接的最长生命周期（毫秒）
+      maximum-pool-size: 12               # 连接池最大连接数
+      minimum-idle: 10                    # 最小空闲连接数量
+      pool-name: SPHHikariPool            # 连接池名称
 
-#用于打印框架生成的sql语句，便于调试
+# MyBatis Plus 配置
 mybatis-plus:
+  # 全局配置
   global-config:
       db-config:
-        logic-delete-field: isDeleted
-        logic-delete-value: 1
-        logic-not-delete-value: 0
+        logic-delete-field: isDeleted     # 逻辑删除字段名
+        logic-delete-value: 1             # 逻辑删除值（已删除）
+        logic-not-delete-value: 0         # 逻辑未删除值（正常）
+  
+  # MyBatis配置
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-    auto-mapping-behavior: full #开启嵌套自动映射
-    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # SQL日志输出到控制台
+    auto-mapping-behavior: full                             # 开启嵌套自动映射
+    map-underscore-to-camel-case: true                      # 下划线转驼峰命名
 
-
+# MinIO 对象存储配置
 minio:
-  end-point: http://192.168.100.128:9000
-  access-key: minioadmin
-  secret-key: minioadmin
-  bucket-name: exam-system
+  end-point: http://192.168.100.128:9000  # MinIO服务器地址
+  access-key: minioadmin                   # 访问密钥
+  secret-key: minioadmin                   # 秘密密钥
+  bucket-name: exam-system                 # 存储桶名称
 
-
-# AI 服务配置
+# AI 服务配置（Kimi AI）
 kimi:
   api:
-    base-url: https://api.moonshot.cn/v1/chat/completions
-    api-key: sk-FWl70NemMzeMoKM6SoZrFJ4UxOBx4BQgePnwyHebJSf8bi3V
-    model: moonshot-v1-32k  # 使用8k上下文模型进行判卷
-    max-tokens: 4096  # 最大生成token数
-    temperature: 0.3  # 较低的temperature确保判卷结果稳定
+    base-url: https://api.moonshot.cn/v1/chat/completions  # Kimi API基础URL
+    api-key: sk-FWl70NemMzeMoKM6SoZrFJ4UxOBx4BQgePnwyHebJSf8bi3V  # API密钥
+    model: moonshot-v1-32k     # 使用的模型（32k上下文）
+    max-tokens: 4096          # 最大生成token数
+    temperature: 0.3          # 温度参数（0.3确保判卷结果稳定）
