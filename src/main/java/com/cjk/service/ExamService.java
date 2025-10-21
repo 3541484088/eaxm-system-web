@@ -2,6 +2,7 @@ package com.cjk.service;
 
 import com.cjk.entity.ExamRecord;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.cjk.vo.ExamRankingVO;
 import com.cjk.vo.StartExamVo;
 import com.cjk.vo.SubmitAnswerVo;
 
@@ -20,5 +21,7 @@ public interface ExamService extends IService<ExamRecord> {
     void submitAnswers(Integer examRecordId, List<SubmitAnswerVo> answers) throws InterruptedException;
 
     ExamRecord startExam(StartExamVo startExamVo);
+
+    List<ExamRankingVO> examGetRanking(Integer paperId, Integer limit);
 }
  

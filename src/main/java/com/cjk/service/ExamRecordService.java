@@ -1,5 +1,6 @@
 package com.cjk.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cjk.entity.ExamRecord;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.cjk.vo.StartExamVo;
@@ -15,4 +16,7 @@ import java.util.List;
 public interface ExamRecordService extends IService<ExamRecord> {
 
 
+    void pageQueryExamRecord(Page<ExamRecord> examRecordList, String studentName, Integer status, String startDate, String endDate);
+
+    void removeExamRecordById(Integer id);
 }

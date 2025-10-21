@@ -10,6 +10,7 @@ import com.cjk.mapper.AnswerRecordMapper;
 import com.cjk.mapper.ExamRecordMapper;
 import com.cjk.service.*;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.cjk.vo.ExamRankingVO;
 import com.cjk.vo.GradingResult;
 import com.cjk.vo.StartExamVo;
 import com.cjk.vo.SubmitAnswerVo;
@@ -38,6 +39,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     private PaperService paperService;
     @Autowired
     private AnswerRecordServiceImpl answerRecordService;
+    @Autowired
+    private ExamRecordMapper examRecordMapper;
 
     @Override
     public ExamRecord gradeExamByAI(Integer examRecordId) throws InterruptedException {
@@ -221,5 +224,10 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
         save(examRecord);
         return examRecord;
 
+    }
+
+    @Override
+    public List<ExamRankingVO> examGetRanking(Integer paperId, Integer limit) {
+        return examRecordMapper.examRanking(paperId,limit);
     }
 }
